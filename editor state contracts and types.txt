@@ -1,0 +1,28 @@
+import { Document } from "../document/document";
+import { History } from "./history";
+import { Selection } from "./selection";
+
+export interface EditorState {
+  readonly doc: Document;
+  readonly selection: Selection | null;
+  readonly history: History;
+}
+
+
+export interface History {
+  undo: Transaction[];
+  redo: Transaction[];
+}
+
+export interface Point {
+  blockId: string;
+  offset: number;
+}
+
+export interface RangeSelection {
+  anchor: Point;
+  focus: Point;
+}
+
+export type Selection = RangeSelection;
+
