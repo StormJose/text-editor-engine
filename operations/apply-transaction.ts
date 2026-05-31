@@ -3,6 +3,7 @@ import { Selection } from "../state/selection";
 import { generateID } from "../utils/generate-id";
 import { apply } from "./apply";
 import { Transaction } from "./contracts/transaction";
+import { normalizeDocument } from "./normalize";
 import { Operation, OperationSource } from "./operations";
 
 /**
@@ -16,40 +17,43 @@ export function applyTransaction(
 ): [EditorState, Set<string>] {
   let nextState = state;
   const allDirtyNodes = new Set<string>();
-  const inverseOps: Operation[] = []
+  const inverseOps: Operation[] = [];
 
   for (const op of transaction.operations) {
     const [newState, inverseOp, dirtyNodes] = apply(nextState, op);
     nextState = newState;
-    
+
     if (inverseOp !== null) {
-        inverseOps.unshift(inverseOp);
+      inverseOps.unshift(inverseOp);
     }
 
     dirtyNodes.forEach((id) => allDirtyNodes.add(id));
   }
-   
-  const nextSelection = transaction.meta.selection !== undefined
-  ? transaction.meta.selection
-  : nextState.selection;
-    // const normalizedDoc = normalizeDocument(nextState.doc);
+
+  const nextSelection =
+    transaction.meta.selection !== undefined
+      ? transaction.meta.selection
+      : nextState.selection;
+  const normalizedDoc = normalizeDocument(nextState.doc);
+
   const isUndoable = inverseOps.length === transaction.operations.length;
 
   const inverseTransaction: Transaction = {
     operations: inverseOps,
-    meta: { 
-        id: generateID(),
-        source: "undo",
-        timestamp: Date.now(),
-        selection: state.selection     
-    }        
-  }
+    meta: {
+      id: generateID(),
+      source: "undo",
+      timestamp: Date.now(),
+      selection: state.selection,
+    },
+  };
 
-  let finalState: EditorState
+  let finalState: EditorState;
   switch (transaction.meta.source) {
     case "undo":
       finalState = {
         ...nextState,
+        doc: normalizedDoc,
         selection: nextSelection,
         history: {
           undo: state.history.undo.slice(0, -1),
@@ -61,6 +65,7 @@ export function applyTransaction(
     case "redo":
       finalState = {
         ...nextState,
+        doc: normalizedDoc,
         selection: nextSelection,
         history: {
           undo: [...state.history.undo, inverseTransaction],
@@ -72,6 +77,7 @@ export function applyTransaction(
     case "remote":
       finalState = {
         ...nextState,
+        doc: normalizedDoc,
         selection: nextSelection,
         history: state.history,
       };
@@ -81,6 +87,7 @@ export function applyTransaction(
     default:
       finalState = {
         ...nextState,
+        doc: normalizedDoc,
         selection: nextSelection,
         history: {
           undo: isUndoable

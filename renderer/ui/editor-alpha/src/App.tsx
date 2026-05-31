@@ -17,7 +17,19 @@ const initialState: EditorState = {
           {
             id: "text-1",
             type: "text",
-            text: "Hello world",
+            text: "Hell",
+            marks: ["bold"],
+          },
+          {
+            id: "text-2",
+            type: "text",
+            text: "o wo",
+            marks: ["bold"],
+          },
+          {
+            id: "text-3",
+            type: "text",
+            text: "rld",
           },
         ],
       },
