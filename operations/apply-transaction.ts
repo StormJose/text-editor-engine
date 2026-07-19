@@ -36,18 +36,22 @@ export function applyTransaction(
       : nextState.selection;
   const normalizedDoc = normalizeDocument(nextState.doc);
 
-  const isUndoable = inverseOps.length === transaction.operations.length;
+  // Selection-only transactions (empty operations) have no inverse worth
+  // recording — pushing them would bury real edits under no-op undo entries.
+  const isUndoable =
+    transaction.operations.length > 0 &&
+    inverseOps.length === transaction.operations.length;
 
   const inverseTransaction: Transaction = {
     operations: inverseOps,
     meta: {
       id: generateID(),
-      source: "undo",
+      source,
       timestamp: Date.now(),
       selection: state.selection,
     },
   };
-
+  
   let finalState: EditorState;
   switch (transaction.meta.source) {
     case "undo":

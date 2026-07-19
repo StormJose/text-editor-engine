@@ -2,7 +2,9 @@ import { DefaultEditorController } from "../../application/editor-controller";
 import { buildSelectionTransaction } from "../../commands/build-selection-transaction";
 import { DeleteContentBackwardCommand } from "../../commands/delete-content-backward";
 import { InsertTextCommand } from "../../commands/insert-text";
+import { RedoCommand } from "../../commands/redo";
 import { SplitBlockCommand } from "../../commands/split-block";
+import { UndoCommand } from "../../commands/undo";
 import { selectionTransaction } from "../../operations/apply-transaction";
 import { EditorState } from "../../state/editor-state";
 import { Selection } from "../../state/selection";
@@ -61,6 +63,14 @@ export class EditorView {
 
       if (!selection) return;
 
+      // selectionchange fires asynchronously, so it can (and does) land
+      // after #isApplyingSelection has already been reset by restoreSelection's
+      // own synchronous call — this equality check is the guard that actually
+      // catches self-triggered events and stops them from re-dispatching a
+      // redundant selection-only transaction.
+      const currentSelection = this.#controller.getState().selection;
+      if (selectionsEqual(currentSelection, selection)) return;
+
       this.#controller.dispatch(buildSelectionTransaction(selection));
     };
 
@@ -104,7 +114,6 @@ export class EditorView {
     };
 
     this.#onKeyDown = (e: KeyboardEvent) => {
-      // e.preventDefault();
       if (this.#isComposing || e.isComposing) return;
 
       if (e.key === "Enter") {
@@ -112,6 +121,19 @@ export class EditorView {
         const transaction = SplitBlockCommand.execute(
           this.#controller.getState(),
         );
+        if (transaction) this.#controller.dispatch(transaction);
+        return;
+      }
+
+      const isUndoRedoModifier = e.metaKey || e.ctrlKey;
+
+      if (isUndoRedoModifier && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+
+        const transaction = e.shiftKey
+          ? RedoCommand.execute(this.#controller.getState())
+          : UndoCommand.execute(this.#controller.getState());
+
         if (transaction) this.#controller.dispatch(transaction);
       }
     };

@@ -31,17 +31,18 @@ export const InsertTextCommand: Command<string> = {
       text,
     });
     
-    console.log("InsertTextCommand producing transaction", {
-      ops,
-      start,
-      text,
-    });
+    // console.log("InsertTextCommand producing transaction", {
+    //   ops,
+    //   start,
+    //   text,
+    // });
 
     const postOpSelection: Selection = {
       anchor: { blockId: anchor.blockId, offset: start + text.length },
       focus: { blockId: anchor.blockId, offset: start + text.length },
     };
 
+  
     return {
       operations: ops,
       meta: createMeta("local", postOpSelection),

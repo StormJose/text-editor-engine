@@ -26,7 +26,7 @@ export class DefaultEditorController implements IEditorController {
 
   dispatch(transaction: Transaction): void {
 
-    const [newState, dirtyIds] = applyTransaction(this.#state, transaction)
+    const [newState, dirtyIds] = applyTransaction(this.#state, transaction, transaction.meta.source)
     this.#state = newState
 
     for (const listener of this.#listeners) {

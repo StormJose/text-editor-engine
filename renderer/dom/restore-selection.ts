@@ -59,7 +59,7 @@ function resolvePoint(
 
   // Find the corresponding DOM span via the mapping
   const spanEl = mapping.getElement(resolved.textNodeId);
-  console.log("spanEl: ", spanEl)
+  // console.log("spanEl: ", spanEl)
   if (!spanEl) return null;
 
   // The actual DOM Text node is the first child of the <span>

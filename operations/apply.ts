@@ -23,7 +23,6 @@ export function applyOperation(
   switch (op.type) {
     case "insert_text": {
       const [newDoc, dirtyNodes] = insertText(state.doc, op);
-      console.log("insert_text result", { newDoc, dirtyNodes });
 
       const inverse: DeleteRangeOperation = {
         type: "delete_range",
